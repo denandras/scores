@@ -200,7 +200,10 @@ function DashboardContent() {
   const openFile = async (key: string) => {
     try {
       const url = await getPresignedGetUrl(key, false);
-      window.open(url, '_blank', 'noopener,noreferrer');
+      // Same-tab navigation: iOS Safari blocks window.open() after an async
+      // await (no user gesture), which made the Open/Download buttons appear
+      // dead on iPads. location.href is always allowed.
+      window.location.href = url;
     } catch (e:any) {
       alert(e?.message || 'open_error');
     }
@@ -209,7 +212,9 @@ function DashboardContent() {
   const download = async (key: string) => {
     try {
       const url = await getPresignedGetUrl(key, true);
-      window.open(url, '_blank', 'noopener,noreferrer');
+      // Same-tab: the attachment Content-Disposition downloads without
+      // leaving the dashboard.
+      window.location.href = url;
     } catch (e:any) {
       alert(e?.message || 'download_error');
     }
