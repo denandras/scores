@@ -81,7 +81,7 @@ export default function SiteHeader() {
             style={{
               position: 'fixed', inset: 0, zIndex: 9999,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'rgba(244,225,200,0.35)',
+              background: 'var(--intro-veil, rgba(244,225,200,0.35))',
               backdropFilter: 'blur(8px)',
               WebkitBackdropFilter: 'blur(8px)',
             }}
