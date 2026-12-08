@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import Link from "next/link";
 import { styles, theme } from "@/components/ui/theme";
+import { CupIcon } from "@/components/ui/icons";
 import { motion, AnimatePresence } from "framer-motion";
 
 
@@ -55,6 +56,12 @@ export default function SiteHeader() {
 
   const username = email ? (email.split('@')[0] || email) : null;
 
+  const navLink = {
+    ...styles.buttonBase,
+    ...styles.buttonGhost,
+    gap: 6,
+  } as const;
+
   return (
     <>
       <AnimatePresence>
@@ -68,9 +75,9 @@ export default function SiteHeader() {
             style={{
               position: 'fixed', inset: 0, zIndex: 9999,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'rgba(255,246,236,0.15)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
+              background: 'rgba(244,225,200,0.35)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
             }}
           >
             <motion.a
@@ -83,12 +90,12 @@ export default function SiteHeader() {
               transition={{ duration: 0.35, delay: 0.15 }}
               style={{
                 ...styles.buttonBase,
-                ...styles.buttonGhost,
+                ...styles.buttonSecondary,
                 padding: '16px 40px',
                 fontSize: 'clamp(15px, 4vw, 22px)',
-                fontWeight: 700,
-                borderRadius: 16,
-                boxShadow: '0 12px 40px rgba(47,36,25,0.18)',
+                fontWeight: 600,
+                borderRadius: 12,
+                boxShadow: 'var(--shadow-2)',
                 textDecoration: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -100,13 +107,13 @@ export default function SiteHeader() {
                 textAlign: 'center' as const,
               }}
             >
-              ☕ Support TBSL — it&#39;s free to use!
+              <CupIcon size={20} /> Support TBSL — it&#39;s free to use!
             </motion.a>
           </motion.div>
         )}
       </AnimatePresence>
       <header className="header-glass" style={{ zIndex: 10 }}>
-      <div style={{
+      <div className="tbsl-headerbar" style={{
         ...styles.container,
         display: 'grid',
         // Three columns: left and right flex, center auto -> center stays mathematically centered
@@ -139,18 +146,19 @@ export default function SiteHeader() {
             <span style={{ color: theme.color.muted }}>…</span>
           ) : (
             <>
-              <Link href="/" style={{ ...styles.buttonBase, ...styles.buttonGhost, padding: '6px 10px' }}>Library</Link>
-              <Link href="/search" style={{ ...styles.buttonBase, ...styles.buttonGhost, padding: '6px 10px' }}>Search</Link>
-              <Link href="/upload" style={{ ...styles.buttonBase, ...styles.buttonGhost, padding: '6px 10px' }}>Upload</Link>
+              <Link href="/" className="tbsl-nav" style={navLink}>Library</Link>
+              <Link href="/search" className="tbsl-nav" style={navLink}>Search</Link>
+              <Link href="/upload" className="tbsl-nav" style={navLink}>Upload</Link>
               <motion.a
                 layoutId="support-ko-fi"
                 href="https://ko-fi.com/scorelibrary"
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ ...styles.buttonBase, ...styles.buttonGhost, padding: '6px 10px' }}
-                className="tbsl-support-btn"
+                className="tbsl-nav tbsl-support"
+                style={navLink}
+                aria-label="Support TBSL"
               >
-                ☕ <span className="tbsl-support-label">Support</span>
+                <CupIcon size={16} /> <span className="tbsl-support-label">Support</span>
               </motion.a>
             </>
           )}

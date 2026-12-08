@@ -5,6 +5,8 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { styles, theme } from "@/components/ui/theme";
 import { formatBytes } from "@/lib/format";
+import { readJson } from "@/lib/http";
+import { ArchiveIcon, ChevronRightIcon, ClockIcon, DownloadIcon, EmptyIcon, FileIcon, FolderIcon, UpIcon } from "@/components/ui/icons";
 import { supabase } from "@/lib/supabaseClient";
 
 const _rootEnv = (process.env.NEXT_PUBLIC_S4_ROOT ?? '');
@@ -100,7 +102,7 @@ function DashboardContent() {
           }
           throw new Error(serverMessage ? `List failed (${res.status}): ${serverMessage}` : `List failed: ${res.status}`);
         }
-        const data = await res.json();
+        const data = await readJson<any>(res, 'The library');
         if (!data.ok) throw new Error(data.error || 'list_error');
 
         if (loadRequestIdRef.current !== requestId) return;
@@ -202,8 +204,8 @@ function DashboardContent() {
       headers,
       body: JSON.stringify({ key, download }),
     });
+    const data = await readJson<any>(res, 'The download link');
     if (!res.ok) throw new Error(`Presign failed: ${res.status}`);
-    const data = await res.json();
     if (!data.ok || !data.url) throw new Error(data.error || 'presign_error');
     return data.url as string;
   };
@@ -235,22 +237,22 @@ function DashboardContent() {
       <main style={{ padding: "2rem 0" }}>
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' as const }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: "2rem", letterSpacing: 0.2 }}>The Brass Score Library</h1>
+            <h1 className="tbsl-h1">The Brass Score Library</h1>
             {(() => {
               const base = 'Upload, browse, and download brass scores.';
               let text: string = base;
               let color: string = theme.color.muted as string;
-              if (error) { text = error; color = '#b00020'; }
+              if (error) { text = error; color = 'var(--danger)'; }
               else if (loading) { text = 'Loading…'; }
               else if (streaming) { text = `Loading… ${(folders.length + files.length).toLocaleString()} items so far`; }
-              return <p style={{ marginTop: 6, color }}>{text}</p>;
+              return <p className="tbsl-meta" style={{ margin: '6px 0 0', color }}>{text}</p>;
             })()}
           </div>
       </header>
 
-        <section style={{ marginTop: 16 }}>
-          <div style={{ ...styles.tableWrap, position: 'relative' }}>
-            <div className="tbsl-header" style={{ ...styles.tableHeader, gridTemplateColumns: 'minmax(120px,1fr) 80px 80px' }}>
+        <section style={{ marginTop: 24 }}>
+          <div style={{ ...styles.tableWrap, position: 'relative' }} data-table="dashboard">
+            <div className="tbsl-header tbsl-grid">
               <div className="tbsl-h-name">Name</div>
               <div className="tbsl-h-size" style={{ textAlign: 'right' }}>Size</div>
               <div className="tbsl-h-action" style={{ textAlign: 'right' }}>Action</div>
@@ -258,37 +260,32 @@ function DashboardContent() {
             {/* Up row (only if not at root) */}
             {prefix !== ROOT && (
               <div
-                style={{
-                  ...styles.tableRow,
-                  gridTemplateColumns: 'minmax(120px,1fr) 80px 80px',
-                  background: theme.color.surface,
-                }}
+                className="tbsl-row tbsl-grid"
+                style={styles.tableRow}
               >
                 <a
                   href="#"
                   onClick={(e)=>{e.preventDefault(); go(parentPrefix);}}
+                  className="tbsl-h-name"
                   style={{ ...styles.tableIconAndName, textDecoration: 'none', color: theme.color.text }}
                 >
-                  <span aria-hidden="true" style={{ fontSize: 20 }}>⬆️</span>
-                  <span style={styles.srOnly}>Up one level</span>
+                  <span aria-hidden="true" style={{ display: 'inline-flex', color: theme.color.muted }}><UpIcon size={16} /></span>
+                  <span className="tbsl-filename" style={{ color: theme.color.muted }}>Up one level</span>
                 </a>
                 <div style={{ textAlign: 'right', color: theme.color.muted }}>—</div>
                 <div style={{ textAlign: 'right' }}>
-                  <a href="#" onClick={(e)=>{e.preventDefault(); go(parentPrefix);}} style={{ ...styles.buttonBase, ...styles.buttonGhost }}>Open</a>
+                  <a href="#" onClick={(e)=>{e.preventDefault(); go(parentPrefix);}} className="btn-row" style={styles.rowAction} aria-label="Go up one level"><span className="tbsl-action-label">Open</span><span className="tbsl-action-icon"><ChevronRightIcon size={16} /></span></a>
                 </div>
               </div>
             )}
 
             {loading && (
               <div
-                style={{
-                  ...styles.tableRow,
-                  gridTemplateColumns: 'minmax(120px,1fr) 80px 80px',
-                  background: prefix !== ROOT ? theme.color.bg : theme.color.surface,
-                }}
+                className="tbsl-row tbsl-grid"
+                style={styles.tableRow}
               >
                 <div style={{ ...styles.tableIconAndName, color: theme.color.muted }}>
-                  <span aria-hidden="true" style={{ fontSize: 18 }}>⏳</span>
+                  <span aria-hidden="true" style={{ display: 'inline-flex' }}><ClockIcon size={16} /></span>
                   <span>Loading folder…</span>
                 </div>
                 <div style={{ textAlign: 'right', color: theme.color.muted }}>—</div>
@@ -299,26 +296,24 @@ function DashboardContent() {
             {folders.map((f, idx) => (
               <div
                 key={f}
-                className="tbsl-row"
-                style={{
-                  ...styles.tableRow,
-                  gridTemplateColumns: 'minmax(120px,1fr) 80px 80px',
-                  background: ((syntheticCount + idx) % 2 === 0) ? theme.color.bg : theme.color.surface,
-                }}
+                className="tbsl-row tbsl-grid"
+                style={styles.tableRow}
+                data-last-folder={idx === folders.length - 1 ? 'true' : undefined}
               >
                 <a
                   href="#"
                   onClick={(e)=>{e.preventDefault(); go(prefix + f);}}
+                  className="tbsl-h-name"
                   style={{ ...styles.tableIconAndName, textDecoration: 'none', color: theme.color.text }}
                 >
-                  <span style={{ fontSize: 20 }}>📁</span>
+                  <span aria-hidden="true" style={{ display: 'inline-flex', color: theme.color.accent }}><FolderIcon size={16} /></span>
                   <span className="tbsl-filename" style={{ fontWeight: 600 }}>
                     {f.replace(/\/$/, '')}
                   </span>
                 </a>
-                <div style={{ textAlign: 'right', color: theme.color.muted }}>—</div>
-                <div style={{ textAlign: 'right' }}>
-                  <a href="#" onClick={(e)=>{e.preventDefault(); go(prefix + f);}} style={{ ...styles.buttonBase, ...styles.buttonGhost }}>Open</a>
+                <div className="tbsl-num tbsl-h-size" style={{ textAlign: 'right', color: theme.color.muted }}>—</div>
+                <div className="tbsl-h-action" style={{ textAlign: 'right' }}>
+                  <a href="#" onClick={(e)=>{e.preventDefault(); go(prefix + f);}} className="btn-row" style={styles.rowAction} aria-label={`Open ${f.replace(/\/$/, '')}`}><span className="tbsl-action-label">Open</span><span className="tbsl-action-icon"><ChevronRightIcon size={16} /></span></a>
                 </div>
               </div>
             ))}
@@ -326,12 +321,8 @@ function DashboardContent() {
             {files.map((f, idx) => (
               <div
                 key={f.key}
-                className="tbsl-row"
-                style={{
-                  ...styles.tableRow,
-                  gridTemplateColumns: 'minmax(120px,1fr) 80px 80px',
-                  background: ((syntheticCount + folders.length + idx) % 2 === 0) ? theme.color.bg : theme.color.surface,
-                }}
+                className="tbsl-row tbsl-grid"
+                style={styles.tableRow}
               >
                 <a
                   href="#"
@@ -339,29 +330,39 @@ function DashboardContent() {
                     e.preventDefault();
                     openFile(f.key);
                   }}
+                  className="tbsl-h-name"
                   style={{ ...styles.tableIconAndName, textDecoration: 'none', color: theme.color.text }}
                 >
-                  <span style={{ fontSize: 20 }}>{f.name.toLowerCase().endsWith('.zip') ? '📦' : '📄'}</span>
+                  <span aria-hidden="true" style={{ display: 'inline-flex', color: theme.color.muted }}>
+                    {f.name.toLowerCase().endsWith('.zip') ? <ArchiveIcon size={16} /> : <FileIcon size={16} />}
+                  </span>
                   <span className="tbsl-filename">{f.name}</span>
                 </a>
-                <div style={{ textAlign: 'right' }}>{formatBytes(f.size)}</div>
-                <div style={{ textAlign: 'right' }}>
+                <div className="tbsl-num tbsl-h-size" style={{ textAlign: 'right', color: theme.color.muted }}>{formatBytes(f.size)}</div>
+                <div className="tbsl-h-action" style={{ textAlign: 'right' }}>
                   <a
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
                       download(f.key);
                     }}
-                    style={{ ...styles.buttonBase, ...styles.buttonGhost }}
+                    className="btn-row"
+                    style={styles.rowAction}
+                    aria-label={`Download ${f.name}`}
                   >
-                    Download
+                    <span className="tbsl-action-label">Download</span>
+                    <span className="tbsl-action-icon"><DownloadIcon size={16} /></span>
                   </a>
                 </div>
               </div>
             ))}
           </div>
-          {!loading && folders.length === 0 && files.length === 0 && (
-            <p style={{ color: theme.color.muted, marginTop: 12 }}>Empty here.</p>
+          {!loading && folders.length === 0 && files.length === 0 && !error && (
+            <div style={styles.emptyState}>
+              <EmptyIcon size={24} />
+              <div className="tbsl-h2">Nothing in this folder</div>
+              <div className="tbsl-meta">Upload a score, or go back up a level.</div>
+            </div>
           )}
           {/* No search UI */}
         </section>

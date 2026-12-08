@@ -2,14 +2,95 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------------------
+   "PLATE ROOM" — design tokens.
+
+   Cool bone paper, green-black ink, one verdigris accent. Every
+   colour and depth value lives here; components (including the
+   inline styles in components/ui/theme.ts) reference the variables
+   instead of hardcoding a colour, so the whole app restyles from
+   this block.
+
+   Contrast (computed, WCAG 2.1):
+     text/sheet 16.3 · text/paper 14.6 · muted/sheet 6.6 · muted/paper 5.9
+     table label/sheet 9.3 · accent/sheet 6.8 · accent-strong/sheet 9.5
+     white on primary 10.0 · danger/sheet 8.2 · success/sheet 6.8
+   --------------------------------------------------------------- */
 :root{
-  --bg: #f4e1c8;
-  --surface: #f8e8d1;
-  --surface-2: #f2d8b6;
-  --border: #ead5bc;
-  --text: #2f2419;
-  --muted: #7a6753;
-  --accent: #b9602a;
+  /* paper */
+  --bg: #ECEEE8;
+  --surface: #FAFAF6;
+  --surface-2: #E3E6DD;
+  --border: #D2D6CA;
+  --border-strong: #B4BAAC;
+
+  /* ink */
+  --text: #1A1D19;
+  --muted: #545C51;
+  --label: #3E463D;
+  --brand: #1A1D19;
+
+  /* verdigris */
+  --accent: #2C6152;
+  --accent-rgb: 44,97,82;
+  --accent-strong: #1E4A3E;
+  --accent-strong-hover: #16382F;
+  --accent-tint: rgba(30,74,62,0.05);
+  --accent-tint-strong: rgba(30,74,62,0.085);
+
+  /* surfaces used by inline styles */
+  --panel-bg: #FAFAF6;
+  --panel-surface: #F4F5EF;
+  --panel-strong: #E8EAE2;
+
+  /* controls */
+  --btn-bg: #FAFAF6;
+  --btn-ghost-bg: transparent;
+  --btn-border: rgba(26,29,25,0.16);
+  --btn-border-hover: rgba(26,29,25,0.30);
+  --primary-1: #1E4A3E;
+  --primary-2: #16382F;
+  --focus: #1E4A3E;
+  --focus-ring: rgba(30,74,62,0.18);
+  --placeholder: #69716A;
+  --dashed: #868D82;
+
+  /* semantic */
+  --danger: #8A2A22;
+  --danger-surface: rgba(138,42,34,0.06);
+  --danger-border: rgba(138,42,34,0.22);
+  --danger-text: #7A2119;
+  --success: #14653C;
+
+  /* chrome */
+  --header-bg: #FAFAF6;
+  --header-border: rgba(26,29,25,0.10);
+  --header-h: 56px;
+  --card-glass: #FAFAF6;
+  --card-glass-border: rgba(26,29,25,0.08);
+  --table-head-1: transparent;
+  --table-head-2: transparent;
+  --row-line: rgba(26,29,25,0.085);
+  --hero-1: #EEF1EA;
+  --hero-2: #E9EDE7;
+  --hero-3: #E3E7E0;
+  --footer-1: rgba(244,245,239,0.70);
+  --footer-2: rgba(244,245,239,0.70);
+
+  /* page background */
+  --grad-1: #E7EBE3;
+  --grad-2: #E6EAE6;
+  --grad-3: #F1F2EC;
+  --grad-4: #E8EAE3;
+
+  /* depth — rest and float, nothing else */
+  --shadow-rgb: 24,32,26;
+  --shadow-1: 0 1px 2px rgba(var(--shadow-rgb),0.05);
+  --shadow-2: 0 12px 32px -16px rgba(var(--shadow-rgb),0.22), 0 2px 8px -4px rgba(var(--shadow-rgb),0.10);
+
+  /* type — the loaded faces plus a metric-safe fallback */
+  --font-display: var(--font-tbsl-display), Rockwell, "Roboto Slab", Georgia, serif;
+  --font-ui: var(--font-tbsl-ui), -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 html, body {
@@ -20,10 +101,8 @@ html {
   background-color: var(--bg);
 }
 
-/* The gradient used to be a document-sized background with
-   background-attachment: fixed, which repaints the whole viewport on every
-   scroll frame — brutal on a 5 000-row folder. Paint it once on a fixed
-   layer instead. */
+/* One fixed background layer. Never background-attachment: fixed — it
+   repaints the viewport on every scroll frame of a 1700-row folder. */
 body::before {
   content: "";
   position: fixed;
@@ -31,83 +110,309 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(1300px 560px at 4% -12%, #ffd39e 0%, transparent 63%),
-    radial-gradient(1200px 620px at 100% 6%, #ffc8ad 0%, transparent 66%),
-    linear-gradient(180deg, #f9ecd8 0%, var(--bg) 55%, #efdbc0 100%);
+    radial-gradient(1300px 560px at 4% -12%, var(--grad-1) 0%, transparent 63%),
+    radial-gradient(1200px 620px at 100% 6%, var(--grad-2) 0%, transparent 66%),
+    linear-gradient(180deg, var(--grad-3) 0%, var(--bg) 55%, var(--grad-4) 100%);
 }
 
 body {
   color: var(--text);
   background-color: transparent;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.6;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Off-screen rows skip style/layout/paint; keeps long folders scrollable. */
+/* ---------------- type scale ---------------- */
+.tbsl-h1{
+  font-family: var(--font-display);
+  /* Slab display: even stroke weight carries the page at any size. */
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+@media (min-width: 1024px){
+  .tbsl-h1{ font-size: 34px; line-height: 1.2; }
+}
+@media (max-width: 480px){
+  .tbsl-h1{ font-size: 25px; line-height: 29px; letter-spacing: -0.008em; margin-bottom: 6px; }
+}
+/* The sign-in card is the one place the title is the whole page: give it
+   scale as well as weight so it carries the card rather than floating. */
+.tbsl-h1-login{ font-size: 36px; line-height: 1.15; letter-spacing: -0.005em; }
+@media (max-width: 480px){
+  .tbsl-h1-login{ font-size: 30px; line-height: 34px; margin-bottom: 4px; }
+}
+.tbsl-h2{
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.004em;
+  font-weight: 600;
+  margin: 0;
+}
+@media (max-width: 480px){
+  .tbsl-h2{ font-size: 16px; line-height: 22px; }
+}
+.tbsl-meta{
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.002em;
+  color: var(--muted);
+}
+@media (max-width: 480px){
+  .tbsl-meta{ font-size: 12.5px; line-height: 19px; }
+}
+.tbsl-num{ font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+/* ---------------- table furniture ----------------
+   Rows are one sheet: hairline rules and a verdigris hover. Off-screen rows
+   skip style/layout/paint so long folders stay scrollable. */
 .tbsl-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto 45px;
+  contain-intrinsic-size: auto 44px;
+  background-color: transparent;
+  border-bottom: 1px solid var(--row-line);
+  transition: background-color 120ms ease-out;
+  min-height: 44px;
+}
+.tbsl-row:hover{ background-color: var(--accent-tint); }
+.tbsl-row:focus-within{ background-color: var(--accent-tint-strong); }
+.tbsl-row:last-child{ border-bottom: none; }
+/* The last folder closes the shelf and separates folders from files. */
+.tbsl-row[data-last-folder="true"]{ border-bottom-color: var(--border-strong); }
+
+@media (max-width: 639px){
+  .tbsl-row{ min-height: 48px; contain-intrinsic-size: auto 48px; }
+}
+@media (max-width: 480px){
+  .tbsl-row{ min-height: 56px; contain-intrinsic-size: auto 56px; }
+}
+
+/* ---------------- grid contract ----------------
+   ONE template per table, declared on the wrapper and inherited by the header
+   and every row, so a heading cannot drift from the column it labels. */
+[data-table]{
+  --pad-x: 16px;
+  --gap-x: 8px;
+  --gap-y: 0px;
+  --tpl: none;
+  --areas: none;
+}
+[data-table="dashboard"]{
+  --tpl: minmax(0,1fr) 84px 104px;
+  --areas: "name size action";
+}
+[data-table="search"]{
+  --tpl: minmax(0,1.15fr) minmax(0,1fr) 80px;
+  --areas: "name path size";
+}
+@media (max-width: 639px){
+  [data-table]{ --pad-x: 12px; }
+  [data-table="dashboard"]{ --tpl: minmax(0,1fr) 72px 88px; }
+  [data-table="search"]{ --tpl: minmax(0,1fr) minmax(0,0.8fr) 68px; }
+}
+@media (max-width: 480px){
+  [data-table]{ --pad-x: 10px; }
+  [data-table="dashboard"]{ --tpl: minmax(0,1fr) 56px 56px; }
+  [data-table="search"]{
+    --tpl: minmax(0,1fr) 60px;
+    --areas: "name size" "path path";
+    --gap-y: 2px;
+  }
+}
+
+.tbsl-grid{
+  display: grid;
+  grid-template-columns: var(--tpl);
+  grid-template-areas: var(--areas);
+  column-gap: var(--gap-x);
+  row-gap: var(--gap-y);
+  align-items: center;
+  padding-left: var(--pad-x);
+  padding-right: var(--pad-x);
+}
+/* Grid items default to min-width:auto, which is what stops a long filename
+   from ever ellipsising. */
+.tbsl-grid > *{ min-width: 0; overflow: hidden; }
+
+.tbsl-h-name{ grid-area: name; }
+.tbsl-h-search{ grid-area: search; }
+.tbsl-h-path{ grid-area: path; }
+.tbsl-h-size{ grid-area: size; }
+.tbsl-h-action{ grid-area: action; }
+
+.tbsl-header{
+  display: grid;
+  align-items: center;
+  height: 40px;
+  background: transparent;
+  color: var(--label);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  border-bottom: 1px solid var(--border-strong);
+}
+@media (max-width: 639px){
+  .tbsl-header{ height: 34px; }
+}
+@media (max-width: 480px){
+  .tbsl-header{ height: 32px; font-size: 10.5px; letter-spacing: 0.08em; }
+  /* On a phone the path becomes a caption under the name, so its column label
+     would have nothing to sit above — drop it rather than squeeze two rows
+     into a 32px band. */
+  .tbsl-header .tbsl-header-path{ display: none; }
 }
 
 @layer components{
-  .btn{ @apply inline-flex items-center gap-2 min-h-10 px-4 rounded-md border border-[color:var(--border)] bg-white/90 text-gray-900 no-underline cursor-pointer transition-transform duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500; }
-  .btn-primary{ @apply border-transparent text-white bg-gradient-to-b from-orange-500 to-amber-600; }
-  .btn-ghost{ @apply bg-white/70 backdrop-blur-sm; }
+  .btn{
+    @apply inline-flex items-center gap-2 border no-underline cursor-pointer;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border-color: var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    letter-spacing: 0.004em;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+    outline: none;
+  }
+  .btn:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
+  .btn:disabled{ cursor: not-allowed; opacity: .7; }
+  .btn-primary{ border-color: transparent; background: var(--primary-1); color: #fff; }
+  .btn-primary:hover:not(:disabled){ background: var(--primary-2); }
+  .btn-secondary{ background: var(--btn-bg); border-color: rgba(26,29,25,0.22); }
+  .btn-secondary:hover:not(:disabled){ background: #fff; border-color: var(--btn-border-hover); }
+  .btn-ghost{ background: transparent; border-color: transparent; color: var(--text); }
+  .btn-ghost:hover:not(:disabled){ background: rgba(26,29,25,0.05); }
 
-  .header-glass{ @apply sticky top-0 z-10 backdrop-blur-xl border-b; background: rgba(255, 246, 236, 0.78); border-color: rgba(234, 213, 188, 0.72); }
-  .glass-lift{ @apply backdrop-blur-md border shadow-glass; background: rgba(255, 250, 244, 0.8); border-color: rgba(234, 213, 188, 0.75); }
-  .tbsl-search-input::placeholder{ color: #c1a88f; }
-  .tbsl-support-btn{
-    animation: tbsl-support-glow 3.5s ease-in-out 1s infinite;
+  /* Row action: quiet text control that grows a border on hover/focus only,
+     so 1700 rows are not 1700 boxes. */
+  .btn-row{
+    background: transparent;
+    border-color: transparent;
+    color: var(--text);
+    min-height: 32px;
+    padding: 0 10px;
+    font-weight: 500;
+    font-size: 13px;
   }
-  @keyframes tbsl-support-glow {
-    0%, 80%, 100% { box-shadow: 0 2px 8px rgba(95,53,24,0.08); }
-    90% { box-shadow: 0 0 0 5px rgba(185,96,42,0.28), 0 4px 16px rgba(185,96,42,0.35); transform: scale(1.05); }
+  .btn-row:hover, .btn-row:focus-visible{
+    background: var(--btn-bg);
+    border-color: var(--btn-border);
   }
-  @media (max-width: 480px) {
-    .tbsl-support-label { display: none; }
+  @media (hover: none){
+    .btn-row{ background: var(--btn-bg); border-color: var(--btn-border); }
   }
+  /* Narrow screens: the action collapses to a 44x44 icon target. */
+  .tbsl-action-icon{ display: none; }
+  @media (max-width: 480px){
+    .btn-row{ min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+    .tbsl-action-label{ display: none; }
+    .tbsl-action-icon{ display: inline-flex; }
+  }
+
+  .header-glass{
+    @apply sticky top-0 z-10 border-b;
+    background: var(--header-bg);
+    border-color: var(--header-border);
+  }
+  .tbsl-headerbar{ min-height: 56px; }
+  .tbsl-nav{
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  @media (max-width: 639px){
+    .tbsl-headerbar{ min-height: 52px; }
+    .tbsl-nav{ min-height: 40px; padding: 0 8px; }
+  }
+  @media (max-width: 480px){
+    .tbsl-headerbar{ min-height: 48px; padding: 0 12px; }
+    .tbsl-nav{ min-height: 44px; padding: 0 8px; font-size: 12.5px; }
+    .tbsl-support-label{ display: none; }
+    .tbsl-support{ min-width: 44px; justify-content: center; }
+  }
+  .glass-lift{
+    @apply border;
+    background: var(--card-glass);
+    border-color: var(--card-glass-border);
+    box-shadow: var(--shadow-1);
+  }
+  .tbsl-search-input::placeholder{ color: var(--placeholder); }
+
+  .tbsl-input{
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--btn-border);
+    border-radius: 8px;
+    background: var(--btn-bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 21px;
+    outline: none;
+    transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+  }
+  .tbsl-input::placeholder{ color: var(--placeholder); }
+  .tbsl-input:focus{
+    border-color: var(--focus);
+    outline: 2px solid var(--focus);
+    outline-offset: 0;
+    box-shadow: 0 0 0 4px var(--focus-ring);
+  }
+  @media (max-width: 480px){
+    /* 16px keeps iOS Safari from zooming the viewport on focus. */
+    .tbsl-input{ font-size: 16px; line-height: 22px; }
+  }
+
+  .tbsl-empty{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 56px 16px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .tbsl-empty svg{ color: rgba(26,29,25,0.28); }
+
+  /* Upload dropzone: its dashed edge IS the affordance, so it gets a
+     contrast-checked colour rather than a decorative hairline. */
+  .tbsl-dropzone{
+    border: 1.5px dashed var(--dashed);
+    border-radius: 10px;
+    background: var(--panel-surface);
+    padding: 40px 16px;
+  }
+  @media (max-width: 480px){
+    .tbsl-dropzone{ padding: 28px 12px; }
+    .tbsl-upload-actions{ flex-direction: column; align-items: stretch; }
+    .tbsl-upload-actions .btn{ width: 100%; min-height: 44px; }
+  }
+
   @media (max-width: 720px) {
     .tbsl-username { display: none; }
   }
-  /* Allow slightly longer filenames on mobile, truncate on larger screens */
   .tbsl-filename{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @media (max-width: 420px){
-    .tbsl-filename{ mask-image: linear-gradient(to right, black 92%, transparent); -webkit-mask-image: linear-gradient(to right, black 92%, transparent); font-size: 0.95em; white-space: normal; }
-  }
-  @media (min-width: 421px){
-    .tbsl-filename{ max-width: 100%; display: inline-block; min-width: 0; }
-  }
-
-  /* Dashboard table header responsive layout */
-  .tbsl-header{ display: grid; align-items: center; gap: 8px; }
-  .tbsl-h-name{ grid-area: name; }
-  .tbsl-h-search{ grid-area: search; }
-  .tbsl-h-size{ grid-area: size; }
-  .tbsl-h-action{ grid-area: action; }
-  @media (max-width: 639px){
-    .tbsl-header{
-      grid-template-areas: 'name size action';
-      gap: 6px;
-      padding: 8px 12px !important;
-      font-size: 11px !important;
-      line-height: 1.1;
-    }
-  }
-  @media (min-width: 640px){
-    /* Name column fits content, Search expands to fill between Name and Size */
-    .tbsl-header{ grid-template-columns: auto 1fr 120px 120px; grid-template-areas: 'name search size action'; }
-  }
 }
 
 @layer utilities {
   .bg-cool-gradient {
-    background: linear-gradient(135deg, #fff4e5 0%, #ffe5c9 52%, #ffd9c4 100%);
+    background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 52%, var(--hero-3) 100%);
   }
-
-  .shadow-soft {
-    box-shadow: 0 8px 24px rgba(128, 84, 41, 0.12);
-  }
-
-  .shadow-glass {
-    box-shadow: 0 10px 28px rgba(102, 71, 39, 0.13);
-  }
+  .shadow-soft { box-shadow: var(--shadow-1); }
+  .shadow-glass { box-shadow: var(--shadow-1); }
 }

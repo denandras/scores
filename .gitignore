@@ -30,3 +30,6 @@ Thumbs.db
 # Project-specific ignores
 SUMMARY.txt
 files/templates/
+
+# Vercel env backups (contain secrets)
+.env.vercel.bak*

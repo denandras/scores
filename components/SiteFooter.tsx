@@ -1,12 +1,19 @@
+import { HeartIcon } from "@/components/ui/icons";
+
 export default function SiteFooter() {
   return (
-    <footer style={{ borderTop: '1px solid #ead5bc', marginTop: 'auto', background: 'linear-gradient(180deg, rgba(255,247,236,0.88), rgba(255,239,220,0.95))' }}>
+    <footer style={{
+      borderTop: '1px solid var(--header-border, rgba(47,36,25,0.08))',
+      marginTop: 'auto',
+      background: 'var(--footer-1, rgba(246,232,212,0.55))',
+    }}>
       <div style={{
         maxWidth: 1200,
         margin: '0 auto',
-        padding: '0.75rem 1rem',
+        padding: '16px clamp(16px, 4vw, 32px) 20px',
         fontSize: 12,
-        color: '#7a6753',
+        lineHeight: '18px',
+        color: 'var(--muted, #6f5c48)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -15,15 +22,16 @@ export default function SiteFooter() {
       }}>
         <span>© {new Date().getFullYear()} The Brass Score Library</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <span aria-hidden="true" style={{
-            display: 'inline-block',
-            transformOrigin: 'center',
-            animation: 'tbsl-heart 1.6s ease-in-out infinite',
-          }}>❤️</span>
+          <span className="tbsl-heart" aria-hidden="true" style={{ display: 'inline-flex', color: 'var(--accent, #b9602a)' }}>
+            <HeartIcon size={12} />
+          </span>
           <span>Made with love</span>
         </span>
       </div>
       <style>{`
+        @media (prefers-reduced-motion: no-preference) {
+          .tbsl-heart { animation: tbsl-heart 1.6s ease-in-out infinite; transform-origin: center; }
+        }
         @keyframes tbsl-heart {
           0%, 100% { transform: scale(1); }
           10% { transform: scale(1.08); }

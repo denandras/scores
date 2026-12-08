@@ -58,22 +58,22 @@ function LoginContent() {
           ...styles.card,
           borderRadius: theme.radius.lg,
           boxShadow: theme.shadow.md,
-          padding: '1.25rem',
+          padding: 24,
         }}>
-          <h1 style={{ margin: 0, fontSize: '1.875rem', letterSpacing: 0.2 }}>Sign in</h1>
+          <h1 className="tbsl-h1 tbsl-h1-login">Sign in</h1>
           {expired && (
             <div style={{
               marginTop: 10,
               padding: '10px 12px',
               borderRadius: 8,
-              border: `1px solid ${theme.color.border}`,
-              background: '#fff8f8'
+              border: '1px solid var(--danger-border)',
+              background: 'var(--danger-surface)'
             }}>
-              <div style={{ fontWeight: 600, color: '#b00020' }}>Your magic link expired</div>
+              <div style={{ fontWeight: 600, color: 'var(--danger)' }}>Your magic link expired</div>
               <div style={{ marginTop: 4, color: theme.color.text }}>Please request a new sign-in link below.</div>
             </div>
           )}
-          <p style={{ marginTop: 8, color: theme.color.muted }}>
+          <p className="tbsl-meta" style={{ margin: '8px 0 0' }}>
             Sign in with your Google account, or request a sign-in link by email.
             Access is limited to accounts that have been provisioned.
           </p>
@@ -104,7 +104,7 @@ function LoginContent() {
           </div>
 
           <form onSubmit={sendMagicLink} style={{ marginTop: 16 }}>
-            <label htmlFor="email" style={{ fontSize: 14, color: theme.color.text }}>Email</label>
+            <label htmlFor="email" style={{ fontSize: 13, fontWeight: 600, color: theme.color.text }}>Email</label>
             <input
               id="email"
               type="email"
@@ -112,15 +112,8 @@ function LoginContent() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              style={{
-                display: 'block',
-                marginTop: 6,
-                padding: '0.6rem 0.8rem',
-                width: '100%',
-                border: `1px solid ${theme.color.border}`,
-                borderRadius: theme.radius.sm,
-                background: theme.color.bg,
-              }}
+              className="tbsl-input"
+              style={{ display: 'block', marginTop: 6 }}
             />
             <button
               type="submit"
@@ -138,17 +131,17 @@ function LoginContent() {
           </form>
 
           {sent && (
-            <p style={{ color: '#0a7c2f', marginTop: 12 }}>
+            <p style={{ color: 'var(--success)', marginTop: 12 }}>
               Check your inbox for the sign-in link.
             </p>
           )}
 
           {error && (
-            <p style={{ color: '#b00020', marginTop: 12 }}>{error}</p>
+            <p style={{ color: 'var(--danger)', marginTop: 12 }}>{error}</p>
           )}
           <div style={{ marginTop: 16, fontSize: 13, color: theme.color.muted }}>
             One of the largest brass sheet music collections. For academic use only. By using this site, you agree to the
-            {' '}<a href="/terms" style={{ color: '#111', textDecoration: 'underline' }}>terms of use</a>.
+            {' '}<a href="/terms" style={{ color: 'var(--text)', textDecoration: 'underline', textUnderlineOffset: 3 }}>terms of use</a>.
           </div>
         </section>
       </div>

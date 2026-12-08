@@ -3,6 +3,7 @@
 import AuthGate from "@/components/AuthGate";
 import { useEffect, useRef, useState } from "react";
 import { styles, theme } from "@/components/ui/theme";
+import { UploadIcon } from "@/components/ui/icons";
 
 export default function UploadPage() {
   const [files, setFiles] = useState<File[]>([]);
@@ -148,82 +149,81 @@ export default function UploadPage() {
     <AuthGate>
       <main style={{ padding: theme.space(8) }}>
         <div style={{ maxWidth: 720, margin: '0 auto' }}>
-          <h1 style={{ margin: 0, fontSize: '1.75rem' }}>Upload</h1>
-          <p style={{ marginTop: 8, color: theme.color.muted }}>
+          <h1 className="tbsl-h1">Upload</h1>
+          <p className="tbsl-meta" style={{ margin: '8px 0 0' }}>
             Contribute to the community by uploading scores directly to the upload folder.
           </p>
 
-          <section style={{
-            ...styles.elevated,
-            marginTop: 16,
-            padding: '1rem',
+          <section className="tbsl-dropzone" style={{
+            marginTop: 24,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 8,
           }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-              <input
-                ref={inputRef}
-                type="file"
-                accept="application/pdf,.pdf,application/zip,application/x-zip-compressed,.zip"
-                multiple
-                onChange={onPick}
-                style={{ display: 'none' }}
-              />
-              <div style={{ width: '100%', maxWidth: 520 }}>
-                <button
-                  onClick={() => inputRef.current?.click()}
-                  style={{
-                    ...styles.buttonBase,
-                    ...styles.buttonGhost,
-                    width: '100%',
-                    justifyContent: 'center',
-                    // When a PDF is selected, turn the button gray to indicate selection
-                    ...(files.length > 0 ? { background: theme.color.panel } : {}),
-                  }}
-                >
-                  {files.length > 0 ? (
-                    <span className="tbsl-filename" title={files.map((f) => f.name).join(', ')} style={{ display: 'inline-block', maxWidth: '100%' }}>
-                      {files.length === 1 ? files[0].name : `${files.length} files selected`}
-                    </span>
-                  ) : 'Choose PDF or ZIP files'}
-                </button>
-              </div>
+            <span aria-hidden="true" style={{ display: 'inline-flex', color: theme.color.muted, marginBottom: 4 }}>
+              <UploadIcon size={20} />
+            </span>
+            <input
+              ref={inputRef}
+              type="file"
+              accept="application/pdf,.pdf,application/zip,application/x-zip-compressed,.zip"
+              multiple
+              onChange={onPick}
+              style={{ display: 'none' }}
+            />
+            <div className="tbsl-h2" style={{ textAlign: 'center' }}>
+              {files.length > 0
+                ? (files.length === 1 ? files[0].name : `${files.length} files selected`)
+                : 'Choose PDF or ZIP files'}
+            </div>
+            <div className="tbsl-meta" style={{ textAlign: 'center', maxWidth: '42ch' }}>
+              Files land in the upload folder and become searchable in about a minute.
+            </div>
 
-              <div style={{ width: '100%', maxWidth: 520 }}>
+            <div className="tbsl-upload-actions" style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap', justifyContent: 'center', width: '100%', maxWidth: 420 }}>
+              <button
+                onClick={() => inputRef.current?.click()}
+                className="btn btn-secondary"
+                disabled={isUploading}
+              >
+                Choose files
+              </button>
+              {files.length > 0 && (
                 <button
                   onClick={upload}
-                  disabled={files.length === 0}
+                  disabled={isUploading}
+                  className="btn btn-primary"
                   style={{
-                    ...styles.buttonBase,
-                    // Match header button style (ghost)
-                    ...styles.buttonGhost,
-                    width: '100%',
-                    justifyContent: 'center',
-                    position: 'relative' as const,
+                    position: 'relative',
                     overflow: 'hidden',
-                    cursor: files.length > 0 ? 'pointer' : 'not-allowed',
-                    ...(hasError ? { background: '#fee2e2', borderColor: '#fecaca', color: '#7f1d1d' } : {}),
+                    cursor: isUploading ? 'progress' : 'pointer',
+                    ...(hasError ? { background: 'var(--danger-surface)', borderColor: 'var(--danger-border)', color: 'var(--danger-text)' } : {}),
                   }}
                 >
-                  {/* Progress bar background */}
                   <span aria-hidden="true" style={{
                     position: 'absolute', left: 0, top: 0, bottom: 0,
                     width: `${progress}%`,
-                    // Light green progress fill
-                    background: hasError ? 'rgba(239, 68, 68, 0.25)' : 'rgba(16, 185, 129, 0.28)',
+                    background: hasError ? 'rgba(138,42,34,0.14)' : 'rgba(30,74,62,0.14)',
                     transition: 'width 150ms ease-out',
                   }} />
                   <span style={{ position: 'relative' }}>
                     {hasError
                       ? (progress > 0 ? `Uploaded ${progress}% (with errors)` : 'Error uploading files')
                       : ((done && progress === 100 && !isUploading)
-                        ? 'Done ✓'
+                        ? 'Upload complete'
                         : (isUploading
-                          ? (progress >= 100 ? 'Finalizing...' : `Uploading ${progress}%`)
-                          : (progress > 0 ? `Uploaded ${progress}%` : 'Upload files')))}
+                          ? (progress >= 100 ? 'Finalizing…' : `Uploading ${progress}%`)
+                          : (progress > 0 ? `Uploaded ${progress}%` : 'Start upload')))}
                   </span>
                 </button>
-              </div>
-
+              )}
             </div>
+            {status && (
+              <div className="tbsl-meta" style={{ marginTop: 12, textAlign: 'center', color: hasError ? 'var(--danger)' : 'var(--muted)' }}>
+                {status}
+              </div>
+            )}
           </section>
         </div>
       </main>
