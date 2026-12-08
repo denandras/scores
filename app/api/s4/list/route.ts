@@ -53,7 +53,7 @@ export async function GET(req: Request) {
       Prefix: prefix,
       Delimiter: '/',
       ContinuationToken: token,
-      MaxKeys: 100,
+      MaxKeys: 1000,
     });
     const out = await s3.send(cmd);
 

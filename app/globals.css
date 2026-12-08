@@ -16,14 +16,35 @@ html, body {
   min-height: 100%;
 }
 
-body {
-  color: var(--text);
+html {
   background-color: var(--bg);
+}
+
+/* The gradient used to be a document-sized background with
+   background-attachment: fixed, which repaints the whole viewport on every
+   scroll frame — brutal on a 5 000-row folder. Paint it once on a fixed
+   layer instead. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(1300px 560px at 4% -12%, #ffd39e 0%, transparent 63%),
     radial-gradient(1200px 620px at 100% 6%, #ffc8ad 0%, transparent 66%),
     linear-gradient(180deg, #f9ecd8 0%, var(--bg) 55%, #efdbc0 100%);
-  background-attachment: fixed;
+}
+
+body {
+  color: var(--text);
+  background-color: transparent;
+}
+
+/* Off-screen rows skip style/layout/paint; keeps long folders scrollable. */
+.tbsl-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 45px;
 }
 
 @layer components{

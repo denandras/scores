@@ -28,6 +28,7 @@ function DashboardContent() {
   const [folders, setFolders] = useState<string[]>([]);
   const [files, setFiles] = useState<Array<{key:string;name:string;size:number;lastModified:string|null}>>([]);
   const [loading, setLoading] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const loadRequestIdRef = useRef(0);
@@ -64,19 +65,23 @@ function DashboardContent() {
     loadAbortControllerRef.current = controller;
 
     setLoading(true);
+    setStreaming(false);
     setError(null);
 
     try {
-      let allFolders: string[] = [];
-      let allFiles: Array<{key:string;name:string;size:number;lastModified:string|null}> = [];
+      const allFolders: string[] = [];
+      const allFiles: Array<{key:string;name:string;size:number;lastModified:string|null}> = [];
       let token: string | null = null;
+      let firstPage = true;
 
-      // Fetch all pages
+      // Fetch page by page, but render each page as soon as it arrives.
+      // A folder with thousands of files used to stay blank until every
+      // page had come back; now the first rows appear after one request.
       do {
         const params = new URLSearchParams();
         if (p) params.append('prefix', p);
         if (token) params.append('token', token);
-        
+
         const qs = params.toString() ? `?${params.toString()}` : '';
         const headers: Record<string, string> = {};
         if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
@@ -97,27 +102,32 @@ function DashboardContent() {
         }
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'list_error');
-        
+
+        if (loadRequestIdRef.current !== requestId) return;
         allFolders.push(...(data.folders || []));
         allFiles.push(...(data.files || []));
+
+        // Sort folders: underscore-first, then alphabetical
+        const sortedFolders = allFolders.slice().sort((a: string, b: string) => {
+          const an = a.toLowerCase();
+          const bn = b.toLowerCase();
+          const au = an.startsWith('_');
+          const bu = bn.startsWith('_');
+          if (au && !bu) return -1;
+          if (!au && bu) return 1;
+          return an.localeCompare(bn);
+        });
+
+        setFolders(sortedFolders);
+        setFiles(allFiles.slice());
+        if (firstPage) {
+          setLoading(false);
+          firstPage = false;
+        }
+
         token = data.nextToken || null;
+        setStreaming(!!token);
       } while (token);
-
-      if (loadRequestIdRef.current !== requestId) return;
-
-      // Sort folders: underscore-first, then alphabetical
-      allFolders.sort((a: string, b: string) => {
-        const an = a.toLowerCase();
-        const bn = b.toLowerCase();
-        const au = an.startsWith('_');
-        const bu = bn.startsWith('_');
-        if (au && !bu) return -1;
-        if (!au && bu) return 1;
-        return an.localeCompare(bn);
-      });
-
-      setFolders(allFolders);
-      setFiles(allFiles);
     } catch (e:any) {
       if (e?.name === 'AbortError') return;
       if (loadRequestIdRef.current !== requestId) return;
@@ -128,6 +138,7 @@ function DashboardContent() {
       }
       if (loadRequestIdRef.current === requestId) {
         setLoading(false);
+        setStreaming(false);
       }
     }
   };
@@ -231,6 +242,7 @@ function DashboardContent() {
               let color: string = theme.color.muted as string;
               if (error) { text = error; color = '#b00020'; }
               else if (loading) { text = 'Loading…'; }
+              else if (streaming) { text = `Loading… ${(folders.length + files.length).toLocaleString()} items so far`; }
               return <p style={{ marginTop: 6, color }}>{text}</p>;
             })()}
           </div>
@@ -287,6 +299,7 @@ function DashboardContent() {
             {folders.map((f, idx) => (
               <div
                 key={f}
+                className="tbsl-row"
                 style={{
                   ...styles.tableRow,
                   gridTemplateColumns: 'minmax(120px,1fr) 80px 80px',
@@ -313,6 +326,7 @@ function DashboardContent() {
             {files.map((f, idx) => (
               <div
                 key={f.key}
+                className="tbsl-row"
                 style={{
                   ...styles.tableRow,
                   gridTemplateColumns: 'minmax(120px,1fr) 80px 80px',
