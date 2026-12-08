@@ -139,7 +139,7 @@ function SearchContent() {
             else if (results.length > 0) { text = `Found ${results.length}${results.length === 100 ? '+' : ''} result${results.length === 1 ? '' : 's'}`; }
             else if (hasSearched && keyword.trim()) { text = 'No results found'; }
             else if (keyword.trim() && keyword.trim().length < 2) { text = 'Enter at least 2 characters to search'; }
-            else { text = 'Search for files and folders by name or path.'; }
+            else { text = 'Every word must match. Accents and punctuation are ignored.'; }
             return <p className="tbsl-meta" style={{ margin: '6px 0 0', color }}>{text}</p>;
           })()}
         </div>
@@ -157,7 +157,7 @@ function SearchContent() {
             type="text"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder="Enter search keyword..."
+            placeholder="Composer, piece, part — several words are fine"
             className="tbsl-input"
             style={{ height: 44, paddingLeft: 38 }}
           />
@@ -221,7 +221,7 @@ function SearchContent() {
             <div style={styles.emptyState}>
               <EmptyIcon size={24} />
               <div className="tbsl-h2">No scores matched</div>
-              <div className="tbsl-meta">Try a composer surname, a title, or a shorter keyword.</div>
+              <div className="tbsl-meta">Try fewer words, a composer surname, or a different spelling.</div>
             </div>
           )}
         </section>
