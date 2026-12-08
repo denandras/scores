@@ -81,13 +81,16 @@ async function getEffectiveRestrictedRules(): Promise<RestrictedRule[]> {
   } catch (error) {
     if (process.env.NODE_ENV !== 'production') {
       const message = error instanceof Error ? error.message : 'unknown_error';
-      console.warn(`[folderAccess] Using cached/empty rules due to load failure: ${message}`);
+      console.warn(`[folderAccess] rule load failed: ${message}`);
     }
-    if (cachedRules) return cachedRules;
-    // Fail open with no rules so listing/search endpoints stay available.
-    cachedRules = [];
-    cacheUntil = now + 60_000;
-    return cachedRules;
+    // FAIL CLOSED. An empty rule list means "every folder is public", so a
+    // transient Supabase error used to unlock the restricted library. Serve the
+    // last known good rules instead; with no cache at all, deny everything.
+    if (cachedRules) {
+      cacheUntil = now + 10_000; // short retry window
+      return cachedRules;
+    }
+    throw new Error('Restricted folder rules unavailable');
   }
 }
 
@@ -116,7 +119,12 @@ function matchRuleForPath(path: string, rules: RestrictedRule[]): RestrictedRule
 }
 
 export async function canAccessRestrictedPathAsync(path: string, email: string | null | undefined): Promise<boolean> {
-  const rules = await getEffectiveRestrictedRules();
+  let rules: RestrictedRule[];
+  try {
+    rules = await getEffectiveRestrictedRules();
+  } catch {
+    return false; // rules unavailable → deny (never unlock the library)
+  }
   const rule = matchRuleForPath(path, rules);
   if (!rule) return true;
   if (!email) return false;
@@ -124,7 +132,12 @@ export async function canAccessRestrictedPathAsync(path: string, email: string |
 }
 
 export async function isRestrictedS4PathAsync(path: string): Promise<boolean> {
-  const rules = await getEffectiveRestrictedRules();
+  let rules: RestrictedRule[];
+  try {
+    rules = await getEffectiveRestrictedRules();
+  } catch {
+    return true; // fail closed: treat as restricted
+  }
   return matchRuleForPath(path, rules) !== null;
 }
 

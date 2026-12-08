@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireUploadAuth } from '@/lib/server/supabaseServer';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { resolveUploadPrefix } from '@/lib/uploadPrefix';
 import { buildUploadObjectKey } from '@/lib/uploadObjectKey';
@@ -36,6 +37,10 @@ function sanitizeFilename(name: string) {
 }
 
 export async function POST(req: Request) {
+  // Uploads write to the shared score library: never anonymous.
+  const auth = await requireUploadAuth();
+  if (auth.response) return auth.response;
+
   try {
     required('S4_ENDPOINT', endpoint);
     required('S4_ACCESS_KEY_ID', accessKeyId);

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireUploadAuth } from '@/lib/server/supabaseServer';
 import { resolveUploadPrefix } from '@/lib/uploadPrefix';
 
 export const runtime = 'nodejs';
@@ -11,6 +12,10 @@ function mask(id?: string, show = 4) {
 }
 
 export async function GET() {
+  // Diagnostics leak the bucket, endpoint, prefix and key id: internals only.
+  const auth = await requireUploadAuth();
+  if (auth.response) return auth.response;
+
   const endpoint = (process.env.S4_ENDPOINT || '').trim();
   const region = (process.env.S4_REGION || '').trim();
   const accessKeyId = (process.env.S4_ACCESS_KEY_ID || '').trim();

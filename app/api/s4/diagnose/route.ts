@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireUploadAuth } from '@/lib/server/supabaseServer';
 import { S3Client, GetBucketLocationCommand } from '@aws-sdk/client-s3';
 
 export const runtime = 'nodejs';
@@ -15,6 +16,10 @@ function required(name: string, value: any) {
 }
 
 export async function GET() {
+  // Diagnostics leak the bucket, endpoint, prefix and key id: internals only.
+  const auth = await requireUploadAuth();
+  if (auth.response) return auth.response;
+
   try {
     required('S4_ENDPOINT', endpoint);
     required('S4_ACCESS_KEY_ID', accessKeyId);
