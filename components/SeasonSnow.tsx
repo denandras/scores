@@ -25,7 +25,7 @@ type Tier = { rMin: number; rMax: number; vMin: number; vMax: number; aMin: numb
 const TIERS: Tier[] = [
   { rMin: 1.3, rMax: 2.2, vMin: 12, vMax: 20, aMin: 0.26, aMax: 0.36 }, // far
   { rMin: 2.2, rMax: 3.0, vMin: 26, vMax: 38, aMin: 0.40, aMax: 0.52 }, // mid
-  { rMin: 3.2, rMax: 4.2, vMin: 46, vMax: 62, aMin: 0.55, aMax: 0.72 }, // near
+  { rMin: 3.4, rMax: 4.6, vMin: 46, vMax: 62, aMin: 0.55, aMax: 0.72 }, // near
 ];
 const TIER_SHARE = [0.55, 0.3, 0.15];
 
@@ -50,42 +50,86 @@ function makeSoftSprite(px: number, alpha: number): HTMLCanvasElement {
   return c;
 }
 
-/** Six-arm flake for the largest few — enough to say "snowflake", not clip art. */
+/** Dendrite snowflake: six arms, each with two pairs of branches and a forked
+ *  tip, over a small hexagonal core. Three straight lines read as a cross, not
+ *  as snow — the branches are what make the shape legible at 20–30px. */
 function makeFlakeSprite(px: number, alpha: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = px;
   c.height = px;
   const g = c.getContext('2d')!;
   const ctr = px / 2;
-  const r = ctr * 0.86;
-  // Arms in steel blue with a white core: a white-on-white flake is invisible,
-  // a blue-grey one reads as a crystal on paper.
-  g.strokeStyle = `rgba(78,106,147,${Math.min(0.85, alpha * 1.25).toFixed(3)})`;
-  g.lineWidth = Math.max(1.3, px / 11);
+  const R = ctr * 0.88;
+  const ink = `rgba(78,106,147,${Math.min(0.85, alpha * 1.2).toFixed(3)})`;
+
+  g.strokeStyle = ink;
   g.lineCap = 'round';
+  g.lineJoin = 'round';
+
+  // hexagonal core
+  g.lineWidth = Math.max(1, px / 26);
+  g.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i + Math.PI / 6;
+    const x = ctr + Math.cos(a) * R * 0.19;
+    const y = ctr + Math.sin(a) * R * 0.19;
+    if (i === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.closePath();
+  g.stroke();
+
   for (let i = 0; i < 6; i++) {
     const a = (Math.PI / 3) * i;
-    const x = ctr + Math.cos(a) * r;
-    const y = ctr + Math.sin(a) * r;
+    const dx = Math.cos(a);
+    const dy = Math.sin(a);
+
+    // main arm, slightly tapered: inner half heavier than the outer
+    g.lineWidth = Math.max(1.1, px / 15);
     g.beginPath();
-    g.moveTo(ctr, ctr);
-    g.lineTo(x, y);
-    // side branch
-    const bx = ctr + Math.cos(a) * r * 0.62;
-    const by = ctr + Math.sin(a) * r * 0.62;
-    g.moveTo(bx, by);
-    g.lineTo(bx + Math.cos(a + 0.9) * r * 0.28, by + Math.sin(a + 0.9) * r * 0.28);
-    g.moveTo(bx, by);
-    g.lineTo(bx + Math.cos(a - 0.9) * r * 0.28, by + Math.sin(a - 0.9) * r * 0.28);
+    g.moveTo(ctr + dx * R * 0.19, ctr + dy * R * 0.19);
+    g.lineTo(ctr + dx * R * 0.62, ctr + dy * R * 0.62);
+    g.stroke();
+
+    g.lineWidth = Math.max(0.9, px / 20);
+    g.beginPath();
+    g.moveTo(ctr + dx * R * 0.62, ctr + dy * R * 0.62);
+    g.lineTo(ctr + dx * R, ctr + dy * R);
+    g.stroke();
+
+    // two pairs of side branches, longer lower down
+    const pairs: Array<[number, number]> = [[0.40, 0.30], [0.66, 0.23]];
+    for (const [at, len] of pairs) {
+      const bx = ctr + dx * R * at;
+      const by = ctr + dy * R * at;
+      for (const sign of [-1, 1]) {
+        const ba = a + sign * 0.95; // ~55 degrees
+        g.lineWidth = Math.max(0.8, px / 24);
+        g.beginPath();
+        g.moveTo(bx, by);
+        g.lineTo(bx + Math.cos(ba) * R * len, by + Math.sin(ba) * R * len);
+        g.stroke();
+      }
+    }
+
+    // forked tip
+    for (const sign of [-1, 1]) {
+      const ta = a + sign * 0.55;
+      g.lineWidth = Math.max(0.8, px / 26);
+      g.beginPath();
+      g.moveTo(ctr + dx * R * 0.88, ctr + dy * R * 0.88);
+      g.lineTo(ctr + dx * R * 0.88 + Math.cos(ta) * R * 0.12, ctr + dy * R * 0.88 + Math.sin(ta) * R * 0.12);
+      g.stroke();
+    }
   }
-  g.stroke();
-  // bright centre so the flake still glints
-  const core = g.createRadialGradient(ctr, ctr, 0, ctr, ctr, px * 0.16);
+
+  // bright centre so the crystal still glints
+  const core = g.createRadialGradient(ctr, ctr, 0, ctr, ctr, px * 0.17);
   core.addColorStop(0, `rgba(255,255,255,${Math.min(0.98, alpha * 1.4).toFixed(3)})`);
   core.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = core;
   g.beginPath();
-  g.arc(ctr, ctr, px * 0.16, 0, Math.PI * 2);
+  g.arc(ctr, ctr, px * 0.17, 0, Math.PI * 2);
   g.fill();
   return c;
 }
@@ -133,7 +177,7 @@ export default function SeasonSnow() {
     let gens = 0;
 
     const buildSprites = () => {
-      const px = [20, 32, 48];
+      const px = [24, 40, 64];
       for (let i = 0; i < 3; i++) {
         // Baked at full strength; per-flake alpha is applied with globalAlpha at
         // draw time. Baking at the tier alpha too dimmed the result twice over.
@@ -141,6 +185,7 @@ export default function SeasonSnow() {
         const flake = makeFlakeSprite(px[i], 0.95);
         sprites[i] = [soft, flake];
       }
+      if (process.env.NODE_ENV !== 'production') (window as any).__snowSprites = sprites;
     };
 
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -158,13 +203,23 @@ export default function SeasonSnow() {
       p.spin = rand(-0.3, 0.3);
       // Assigned on every reseed, not once at mount: a flake that recycles must
       // keep its shape, or the six-armed ones disappear after the first pass.
-      p.spr = tier >= 1 && Math.random() < 0.45 ? 1 : 0;
+      // Most mid/near flakes carry arms: at this size a field of soft dots reads
+      // as bokeh, not snow. Far tier stays soft so depth still works.
+      // Only flake where the branches can actually be read: the near tier, and
+      // the larger half of the mid tier. Small armed sprites read as crosses.
+      p.spr =
+        (tier === 2 && Math.random() < 0.85) ||
+        (tier === 1 && p.r >= 2.45 && Math.random() < 0.4)
+          ? 1
+          : 0;
       p.y = initial ? rand(-H * 0.2, H) : -8 - rand(0, 40);
       p.x = rand(0, W);
     };
 
     const makePool = () => {
-      const target = Math.max(16, Math.min(90, Math.round((W * H) / 14000)));
+      // Density tuned by eye on a 1440 screen: /14000 gave 90 flakes and read as
+      // bokeh. /9000 (cap 140) reads as snowfall and still costs <1ms a frame.
+      const target = Math.max(20, Math.min(140, Math.round((W * H) / 9000)));
       if (parts.length === target) return;
       while (parts.length > target) parts.pop();
       while (parts.length < target) {
@@ -222,7 +277,8 @@ export default function SeasonSnow() {
         else if (p.x > W + 20) p.x = -10;
 
         const spr = sprites[p.tier][p.spr];
-        const size = p.r * 2 * (p.spr ? 3.1 : 2.4);
+        // Floor the armed flakes so their branches stay legible when small.
+        const size = p.spr ? Math.max(22, p.r * 2 * 3.6) : p.r * 2 * 2.4;
         const x = p.x + drift;
         ctx.globalAlpha = opacity * p.a;
         if (p.spr) {
@@ -240,7 +296,7 @@ export default function SeasonSnow() {
         const prev = (window as any).__snow;
         const frames = (prev?.frames || 0) + 1;
         const costMean = prev ? prev.costMean * 0.95 + (performance.now() - t0) * 0.05 : performance.now() - t0;
-        (window as any).__snow = { frames, parts: parts.length, W, H, scale, costMean: Math.round(costMean * 100) / 100, gens };
+        (window as any).__snow = { frames, parts: parts.length, armed: parts.filter((q) => q.spr === 1).length, W, H, scale, costMean: Math.round(costMean * 100) / 100, gens };
       }
 
       // Kill switch: if the main thread is not holding the budget, halve the
