@@ -55,10 +55,10 @@ export const styles = {
     color: 'var(--brand, #1A1D19)',
     textDecoration: 'none',
     fontWeight: 700,
-    fontSize: 13,
-    letterSpacing: '0.06em',
+    fontSize: 15,
+    letterSpacing: '0.05em',
     textTransform: 'uppercase' as const,
-    lineHeight: '20px',
+    lineHeight: '22px',
   },
   buttonBase: {
     minHeight: 36,

@@ -56,10 +56,16 @@ export default function SiteHeader() {
 
   const username = email ? (email.split('@')[0] || email) : null;
 
+  // Size, weight, padding and hover all come from .tbsl-nav in globals.css —
+  // an inline fontSize here would silently beat the class and the header type
+  // scale would stop responding.
   const navLink = {
-    ...styles.buttonBase,
-    ...styles.buttonGhost,
+    display: 'inline-flex',
+    alignItems: 'center',
     gap: 6,
+    textDecoration: 'none',
+    color: 'var(--text)',
+    borderRadius: 8,
   } as const;
 
   return (
