@@ -13,6 +13,23 @@ function LoginContent() {
   const sp = useSearchParams();
   const expired = useMemo(() => (sp?.get('expired') === '1'), [sp]);
 
+  const signInWithGoogle = async () => {
+    setError(null);
+    setSent(false);
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) throw error;
+      // Success redirects away; keep the button disabled until then.
+    } catch (e: any) {
+      setError(e?.message ?? "Failed to sign in with Google");
+      setLoading(false);
+    }
+  };
+
   const sendMagicLink = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -57,8 +74,34 @@ function LoginContent() {
             </div>
           )}
           <p style={{ marginTop: 8, color: theme.color.muted }}>
-            Enter your email address. If it’s allowlisted, you’ll receive a sign-in link.
+            Sign in with your Google account, or request a sign-in link by email.
+            Access is limited to accounts that have been provisioned.
           </p>
+
+          <button
+            type="button"
+            onClick={signInWithGoogle}
+            disabled={loading}
+            style={{
+              ...styles.buttonBase,
+              ...styles.buttonPrimary,
+              marginTop: 16,
+              width: '100%',
+              justifyContent: 'center',
+              cursor: loading ? 'not-allowed' : 'pointer',
+            }}
+          >
+            Continue with Google
+          </button>
+
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 10,
+            margin: '18px 0 4px', color: theme.color.muted, fontSize: 13,
+          }}>
+            <span style={{ flex: 1, height: 1, background: theme.color.border }} />
+            or use email
+            <span style={{ flex: 1, height: 1, background: theme.color.border }} />
+          </div>
 
           <form onSubmit={sendMagicLink} style={{ marginTop: 16 }}>
             <label htmlFor="email" style={{ fontSize: 14, color: theme.color.text }}>Email</label>
